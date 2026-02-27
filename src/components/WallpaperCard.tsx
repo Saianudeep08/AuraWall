@@ -3,8 +3,8 @@
 import Image from 'next/image';
 import { Download, Monitor, Smartphone, Zap, Cloud } from 'lucide-react';
 import { Wallpaper } from '@/lib/types';
-import { Button } from './ui/button';
-import { Badge } from './ui/badge';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 interface WallpaperCardProps {
   wallpaper: Wallpaper;
@@ -13,9 +13,32 @@ interface WallpaperCardProps {
 export function WallpaperCard({ wallpaper }: WallpaperCardProps) {
   const isPC = wallpaper.deviceType === 'pc';
 
-  const handleDownload = () => {
-    // In a real app with Firebase Storage, this would be a direct download link
-    window.open(wallpaper.fileUrl, '_blank');
+  const handleDownload = async () => {
+    try {
+      // Fetch the image as a blob to force download
+      const response = await fetch(wallpaper.fileUrl, { mode: 'cors' });
+      if (!response.ok) throw new Error('Download failed');
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      
+      const link = document.createElement('a');
+      link.href = url;
+      // Clean filename from title
+      const fileName = `${wallpaper.title.toLowerCase().replace(/\s+/g, '-')}.jpg`;
+      link.download = fileName;
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      // Cleanup
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Forced download failed, falling back to new tab:', error);
+      // Fallback: Open in new tab if blob download is blocked by CORS or other issues
+      window.open(wallpaper.fileUrl, '_blank');
+    }
   };
 
   return (
@@ -35,9 +58,12 @@ export function WallpaperCard({ wallpaper }: WallpaperCardProps) {
             </h3>
             <Button 
               size="icon" 
-              variant="accent" 
-              className="h-9 w-9 rounded-full shadow-lg"
-              onClick={handleDownload}
+              variant="default" 
+              className="h-9 w-9 rounded-full shadow-lg bg-accent text-accent-foreground hover:bg-accent/90"
+              onClick={(e) => {
+                e.preventDefault();
+                handleDownload();
+              }}
             >
               <Download className="h-4 w-4" />
             </Button>
