@@ -1,0 +1,45 @@
+
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the AuraWall platform.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Wallpaper": {
+      "title": "Wallpaper",
+      "description": "A wallpaper asset in the gallery.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "deviceType": { "type": "string", "enum": ["mobile", "pc"] },
+        "format": { "type": "string", "enum": ["lively", "normal"] },
+        "fileUrl": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "isFeatured": { "type": "boolean" }
+      },
+      "required": ["title", "deviceType", "format", "fileUrl"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "#/backend/entities/User",
+      "description": "User profiles with role information."
+    },
+    "/wallpapers/{wallpaperId}": {
+      "schema": "#/backend/entities/Wallpaper",
+      "description": "Collection of available wallpapers."
+    }
+  }
+}
