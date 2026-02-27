@@ -1,6 +1,9 @@
+
 "use client";
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useUser } from '@/firebase';
 import { Navigation } from '@/components/Navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,11 +13,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { enhanceWallpaperDescription } from '@/ai/flows/admin-ai-enhance-description';
-import { Zap, Smartphone, Monitor, ShieldCheck, Loader2, Upload, Sparkles, CheckCircle2, Image as ImageIcon } from 'lucide-react';
+import { Smartphone, Monitor, ShieldCheck, Loader2, Upload, Sparkles, CheckCircle2, Image as ImageIcon, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { DeviceType, Format } from '@/lib/types';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function StudioPage() {
+  const { user, loading } = useUser();
+  const router = useRouter();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   
@@ -27,6 +33,12 @@ export default function StudioPage() {
   const [format, setFormat] = useState<Format>('normal');
   const [isFeatured, setIsFeatured] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!loading && (!user || user.role !== 'admin')) {
+      router.push('/');
+    }
+  }, [user, loading, router]);
 
   const handleEnhanceDescription = async () => {
     if (!title && !description) {
@@ -97,6 +109,14 @@ export default function StudioPage() {
     }, 1500);
   };
 
+  if (loading || !user || user.role !== 'admin') {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen pt-24 pb-12">
       <Navigation />
@@ -109,7 +129,7 @@ export default function StudioPage() {
             </div>
             <h1 className="text-3xl font-headline font-bold">Aura <span className="text-primary">Studio</span></h1>
           </div>
-          <p className="text-muted-foreground">Manual Upload Mode. Use AI to refine your descriptions.</p>
+          <p className="text-muted-foreground">Admin-only manual upload suite. AI-assisted descriptions active.</p>
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -275,36 +295,28 @@ export default function StudioPage() {
           <div className="space-y-6">
             <Card className="bg-secondary/10 border-border">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm">Content Health</CardTitle>
+                <CardTitle className="text-sm">Admin Privileges</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-1">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-muted-foreground">Upload Success Rate</span>
-                    <span className="font-bold">98%</span>
-                  </div>
-                  <div className="h-1.5 w-full bg-border rounded-full overflow-hidden">
-                    <div className="h-full bg-accent w-[98%]"></div>
-                  </div>
+                <div className="flex items-center gap-2 text-xs text-accent">
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>Authenticated as Admin</span>
                 </div>
                 <div className="p-3 bg-primary/5 rounded-lg border border-primary/10">
                   <p className="text-xs leading-relaxed">
-                    <span className="font-bold text-primary">Pro Tip:</span> Use the AI Refinement tool to ensure your descriptions capture the essence of the artwork.
+                    <span className="font-bold text-primary">Security Note:</span> Only administrators can access this page. Your role has been verified via Firestore custom profiles.
                   </p>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="bg-primary/5 border-primary/20">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm">Quick Actions</CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-2">
-                <Button variant="ghost" className="justify-start text-xs h-8">Batch Process Metadata</Button>
-                <Button variant="ghost" className="justify-start text-xs h-8">Update Tag Library</Button>
-                <Button variant="ghost" className="justify-start text-xs h-8 text-destructive">Clean Temp Storage</Button>
-              </CardContent>
-            </Card>
+            <Alert variant="default" className="bg-primary/5 border-primary/20">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle className="text-sm font-bold">Manual Mode</AlertTitle>
+              <AlertDescription className="text-xs">
+                Automatic generation is disabled. Use the AI Refinement tool to ensure high-quality descriptions.
+              </AlertDescription>
+            </Alert>
           </div>
         </div>
       </main>
