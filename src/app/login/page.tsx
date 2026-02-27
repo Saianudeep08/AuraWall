@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser, useAuth, useFirestore } from '@/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -22,8 +22,9 @@ export default function LoginPage() {
   const { toast } = useToast();
   
   const [activeTab, setActiveTab] = useState('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  // Pre-fill with requested admin credentials for convenience
+  const [email, setEmail] = useState('admin@gmail.com');
+  const [password, setPassword] = useState('123456');
   const [displayName, setDisplayName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -60,6 +61,9 @@ export default function LoginPage() {
         // Update profile with display name
         await updateProfile(firebaseUser, { displayName });
 
+        // Check if this is the designated admin email
+        const role = email.toLowerCase() === 'admin@gmail.com' ? 'admin' : 'user';
+
         // Initialize user document in Firestore
         const userRef = doc(db, 'users', firebaseUser.uid);
         await setDoc(userRef, {
@@ -67,13 +71,13 @@ export default function LoginPage() {
           email: firebaseUser.email,
           displayName: displayName || firebaseUser.email?.split('@')[0],
           photoURL: null,
-          role: 'user', // Default role
+          role: role,
           createdAt: Date.now(),
         });
 
         toast({
           title: "Account Created",
-          description: "Welcome to the AuraWall community!",
+          description: role === 'admin' ? "Welcome, Administrator!" : "Welcome to the AuraWall community!",
         });
       }
     } catch (error: any) {
@@ -154,6 +158,9 @@ export default function LoginPage() {
                       {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <LogIn className="w-5 h-5" />}
                       Log In
                     </Button>
+                    <p className="text-[10px] text-center text-muted-foreground mt-2">
+                      Prototype Note: Use admin@gmail.com / 123456 for Admin access.
+                    </p>
                   </div>
                 </TabsContent>
 
