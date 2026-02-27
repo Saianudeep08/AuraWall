@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "wp1",
+      "description": "Lively Cyberpunk City Mobile Wallpaper",
+      "imageUrl": "https://images.unsplash.com/photo-1519608487953-e999c86e7455?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjeWJlcnB1bmslMjBjaXR5fGVufDB8fHx8MTc3MjEzNDYwNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cyberpunk city"
+    },
+    {
+      "id": "wp2",
+      "description": "Normal Minimalist Mountain PC Wallpaper",
+      "imageUrl": "https://images.unsplash.com/photo-1697201427909-292bc43d5a60?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bWluaW1hbGlzdCUyMG1vdW50YWlufGVufDB8fHx8MTc3MjE3MDI0Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "minimalist mountain"
+    },
+    {
+      "id": "wp3",
+      "description": "Lively Abstract Nebula Mobile Wallpaper",
+      "imageUrl": "https://images.unsplash.com/photo-1656075027874-35a37a27732b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMG5lYnVsYXxlbnwwfHx8fDE3NzIyMTk3OTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract nebula"
+    },
+    {
+      "id": "wp4",
+      "description": "Normal Forest Stream PC Wallpaper",
+      "imageUrl": "https://images.unsplash.com/photo-1710153204034-6b38e724ec7e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Zm9yZXN0JTIwc3RyZWFtfGVufDB8fHx8MTc3MjIxOTc5M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "forest stream"
+    },
+    {
+      "id": "wp5",
+      "description": "Lively Vaporwave Sunset PC Wallpaper",
+      "imageUrl": "https://images.unsplash.com/photo-1597264238801-5a57ce584f22?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx2YXBvcndhdmUlMjBzdW5zZXR8ZW58MHx8fHwxNzcyMjE5NzkzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vaporwave sunset"
+    }
+  ]
 }
