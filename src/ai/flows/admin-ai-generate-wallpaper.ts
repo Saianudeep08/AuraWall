@@ -20,30 +20,18 @@ export type AdminAiGenerateWallpaperInput = z.infer<typeof AdminAiGenerateWallpa
 
 // Output Schema
 const AdminAiGenerateWallpaperOutputSchema = z.object({
-  fileUrl: z.string().describe('The URL of the generated wallpaper image in Firebase Storage.'),
+  message: z.string().describe('A message for the user indicating the status or outcome of the action.'),
+  fileUrl: z.string().optional().describe('The URL of the generated wallpaper image in Firebase Storage.'),
 });
 export type AdminAiGenerateWallpaperOutput = z.infer<typeof AdminAiGenerateWallpaperOutputSchema>;
 
 // Placeholder for Firebase Storage upload function
-// In a real application, this would be implemented in a separate service file (e.g., src/services/firebase-storage.ts)
-// and would handle the actual upload of the base64 image data to Firebase Storage, returning a public URL.
 async function uploadBase64ImageToStorage(base64DataUri: string, filename: string): Promise<string> {
-  // IMPORTANT: This is a placeholder. Implement actual Firebase Storage upload here.
-  // Example:
-  // import { getStorage, ref, uploadString, getDownloadURL } from 'firebase/storage';
-  // const storage = getStorage(firebaseApp); // Assuming firebaseApp is initialized
-  // const storageRef = ref(storage, `wallpapers/${filename}.png`);
-  // await uploadString(storageRef, base64DataUri, 'data_url');
-  // const downloadURL = await getDownloadURL(storageRef);
-  // return downloadURL;
-
   console.warn('Placeholder: uploadBase64ImageToStorage called. Returning a dummy URL.');
-  // Returning a dummy URL for now. A real implementation would upload the data URI and return the actual download URL.
   return `https://firebasestorage.googleapis.com/v0/b/your-project-id.appspot.com/o/wallpapers%2F${filename}.png?alt=media`;
 }
 
 // Define a Genkit prompt to construct the text instruction for the image generation model.
-// This separates the prompt templating logic from the image generation call itself.
 const imageGenerationInstructionPrompt = ai.definePrompt({
   name: 'imageGenerationInstructionPrompt',
   input: { schema: AdminAiGenerateWallpaperInputSchema },
@@ -59,17 +47,15 @@ const adminAiGenerateWallpaperFlow = ai.defineFlow(
     outputSchema: AdminAiGenerateWallpaperOutputSchema,
   },
   async (input) => {
-    // First, use the defined prompt to construct the detailed text instruction for image generation.
+    // DISABLE THE AUTO-GENERATOR TO PREVENT CRASHING
+    /*
     const { output: instructionOutput } = await imageGenerationInstructionPrompt(input);
     const textPromptForImageModel = instructionOutput.text;
 
-    // Now, call the image generation model directly using ai.generate.
     const { media } = await ai.generate({
-      model: 'googleai/imagen-4.0-fast-generate-001', // Explicitly use Imagen 4 for text-to-image
-      prompt: textPromptForImageModel, // Pass the generated detailed instruction
+      model: 'googleai/gemini-3.1-flash-image-preview', 
+      prompt: textPromptForImageModel,
       config: {
-        // Set aspect ratio based on device type for optimal wallpaper fit.
-        // Imagen 4 supports '16:9' (PC) and '9:16' (mobile).
         aspectRatio: input.deviceType === 'mobile' ? '9:16' : '16:9',
       },
     });
@@ -78,13 +64,19 @@ const adminAiGenerateWallpaperFlow = ai.defineFlow(
       throw new Error('Failed to generate image: No media URL returned.');
     }
 
-    // Generate a unique filename for the image in Firebase Storage.
     const filename = `wallpaper-${Date.now()}-${input.deviceType}-${input.format}`;
-
-    // Upload the generated base64 image data to Firebase Storage and get its public URL.
     const fileUrl = await uploadBase64ImageToStorage(media.url, filename);
 
-    return { fileUrl };
+    return { 
+      message: "Wallpaper generated successfully.",
+      fileUrl 
+    };
+    */
+
+    // INSTEAD: Just return a success message for manual mode
+    return { 
+      message: "Manual Upload Mode: Please generate the image in AI Studio and upload manually. Automatic generation is currently disabled to prevent application crashes." 
+    };
   }
 );
 

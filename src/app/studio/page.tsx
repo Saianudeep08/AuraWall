@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { adminAiGenerateWallpaper } from '@/ai/flows/admin-ai-generate-wallpaper';
-import { Zap, Smartphone, Monitor, ShieldCheck, Loader2, ImagePlus, CheckCircle2 } from 'lucide-react';
+import { Zap, Smartphone, Monitor, ShieldCheck, Loader2, ImagePlus, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { DeviceType, Format } from '@/lib/types';
 
@@ -21,6 +21,7 @@ export default function StudioPage() {
   const [format, setFormat] = useState<Format>('normal');
   const [isFeatured, setIsFeatured] = useState(false);
   const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,6 +29,7 @@ export default function StudioPage() {
 
     setIsGenerating(true);
     setGeneratedUrl(null);
+    setStatusMessage(null);
     try {
       const result = await adminAiGenerateWallpaper({
         promptText: prompt,
@@ -35,17 +37,19 @@ export default function StudioPage() {
         format
       });
       
-      setGeneratedUrl(result.fileUrl);
+      setGeneratedUrl(result.fileUrl || null);
+      setStatusMessage(result.message);
+
       toast({
-        title: "Generation Successful",
-        description: "The AI has crafted your new wallpaper and saved it to storage.",
+        title: result.fileUrl ? "Generation Successful" : "Manual Mode Active",
+        description: result.message,
       });
     } catch (error) {
       console.error(error);
       toast({
         variant: "destructive",
-        title: "Generation Failed",
-        description: "Something went wrong while communicating with Gemini.",
+        title: "Action Failed",
+        description: "Something went wrong while communicating with the AI service.",
       });
     } finally {
       setIsGenerating(false);
@@ -159,12 +163,12 @@ export default function StudioPage() {
                     {isGenerating ? (
                       <>
                         <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                        Generating Canvas...
+                        Processing...
                       </>
                     ) : (
                       <>
                         <ImagePlus className="mr-2 h-5 w-5" />
-                        Generate Wallpaper
+                        Generate Request
                       </>
                     )}
                   </Button>
@@ -172,24 +176,34 @@ export default function StudioPage() {
               </CardContent>
             </Card>
 
-            {generatedUrl && (
-              <Card className="border-accent/50 bg-accent/5 overflow-hidden">
-                <div className="aspect-video relative bg-muted">
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <CheckCircle2 className="w-16 h-16 text-accent animate-pulse" />
-                  </div>
-                  <div className="absolute inset-0 bg-background/40 backdrop-blur-sm flex items-center justify-center">
-                    <p className="text-lg font-bold">Successfully Uploaded to Firebase Storage</p>
-                  </div>
+            {(generatedUrl || statusMessage) && (
+              <Card className={`overflow-hidden ${generatedUrl ? 'border-accent/50 bg-accent/5' : 'border-yellow-500/50 bg-yellow-500/5'}`}>
+                <div className="aspect-video relative bg-muted flex flex-col items-center justify-center p-8 text-center">
+                  {generatedUrl ? (
+                    <>
+                      <CheckCircle2 className="w-16 h-16 text-accent mb-4" />
+                      <p className="text-lg font-bold">Successfully Uploaded to Storage</p>
+                    </>
+                  ) : (
+                    <>
+                      <AlertCircle className="w-16 h-16 text-yellow-500 mb-4" />
+                      <p className="text-lg font-bold text-yellow-500">Manual Upload Mode Active</p>
+                      <p className="text-sm text-muted-foreground mt-2 max-w-md">
+                        {statusMessage}
+                      </p>
+                    </>
+                  )}
                 </div>
-                <CardFooter className="p-4 flex justify-between items-center">
-                  <span className="text-xs text-muted-foreground font-mono truncate max-w-[200px]">
-                    {generatedUrl}
-                  </span>
-                  <Button variant="outline" size="sm" onClick={() => window.open(generatedUrl, '_blank')}>
-                    View Live
-                  </Button>
-                </CardFooter>
+                {generatedUrl && (
+                  <CardFooter className="p-4 flex justify-between items-center">
+                    <span className="text-xs text-muted-foreground font-mono truncate max-w-[200px]">
+                      {generatedUrl}
+                    </span>
+                    <Button variant="outline" size="sm" onClick={() => window.open(generatedUrl, '_blank')}>
+                      View Live
+                    </Button>
+                  </CardFooter>
+                )}
               </Card>
             )}
           </div>
