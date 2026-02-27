@@ -1,59 +1,100 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Navigation } from '@/components/Navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { adminAiGenerateWallpaper } from '@/ai/flows/admin-ai-generate-wallpaper';
-import { Zap, Smartphone, Monitor, ShieldCheck, Loader2, ImagePlus, CheckCircle2, AlertCircle } from 'lucide-react';
+import { enhanceWallpaperDescription } from '@/ai/flows/admin-ai-enhance-description';
+import { Zap, Smartphone, Monitor, ShieldCheck, Loader2, Upload, Sparkles, CheckCircle2, Image as ImageIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { DeviceType, Format } from '@/lib/types';
 
 export default function StudioPage() {
   const { toast } = useToast();
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [prompt, setPrompt] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  const [isEnhancing, setIsEnhancing] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
   const [deviceType, setDeviceType] = useState<DeviceType>('mobile');
   const [format, setFormat] = useState<Format>('normal');
   const [isFeatured, setIsFeatured] = useState(false);
-  const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
 
-  const handleGenerate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!prompt) return;
+  const handleEnhanceDescription = async () => {
+    if (!title && !description) {
+      toast({
+        variant: "destructive",
+        title: "Missing Info",
+        description: "Please provide a title or a brief concept first.",
+      });
+      return;
+    }
 
-    setIsGenerating(true);
-    setGeneratedUrl(null);
-    setStatusMessage(null);
+    setIsEnhancing(true);
     try {
-      const result = await adminAiGenerateWallpaper({
-        promptText: prompt,
-        deviceType,
-        format
+      const result = await enhanceWallpaperDescription({
+        title: title || 'Untitled Masterpiece',
+        concept: description || 'A beautiful high-end wallpaper',
+        deviceType
       });
       
-      setGeneratedUrl(result.fileUrl || null);
-      setStatusMessage(result.message);
-
+      setDescription(result.enhancedDescription);
       toast({
-        title: result.fileUrl ? "Generation Successful" : "Manual Mode Active",
-        description: result.message,
+        title: "Description Refined",
+        description: "AI has polished your aesthetic description.",
       });
     } catch (error) {
       console.error(error);
       toast({
         variant: "destructive",
-        title: "Action Failed",
-        description: "Something went wrong while communicating with the AI service.",
+        title: "AI Error",
+        description: "Could not enhance the description at this time.",
       });
     } finally {
-      setIsGenerating(false);
+      setIsEnhancing(false);
     }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setFileName(file.name);
+    }
+  };
+
+  const handlePublish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title || !description || !fileName) {
+      toast({
+        variant: "destructive",
+        title: "Incomplete Form",
+        description: "Please fill in all fields and select a file to upload.",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    // Simulate upload delay
+    setTimeout(() => {
+      setIsSubmitting(false);
+      toast({
+        title: "Wallpaper Published",
+        description: `${title} has been added to the gallery.`,
+      });
+      // Reset form
+      setTitle('');
+      setDescription('');
+      setFileName(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }, 1500);
   };
 
   return (
@@ -66,9 +107,9 @@ export default function StudioPage() {
             <div className="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent">
               <ShieldCheck className="w-6 h-6" />
             </div>
-            <h1 className="text-3xl font-headline font-bold">Admin <span className="text-primary">Studio</span></h1>
+            <h1 className="text-3xl font-headline font-bold">Aura <span className="text-primary">Studio</span></h1>
           </div>
-          <p className="text-muted-foreground">Authorized access only. Create new wallpapers using AuraWall's AI engine.</p>
+          <p className="text-muted-foreground">Manual Upload Mode. Use AI to refine your descriptions.</p>
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -76,24 +117,49 @@ export default function StudioPage() {
             <Card className="border-border/50 bg-secondary/20 aura-glow">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Zap className="w-5 h-5 text-accent" />
-                  AI Generator
+                  <Upload className="w-5 h-5 text-accent" />
+                  Manual Upload
                 </CardTitle>
                 <CardDescription>
-                  Describe the theme, style, and mood for your new wallpaper.
+                  Enter details and upload your custom wallpaper.
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handleGenerate} className="space-y-6">
+                <form onSubmit={handlePublish} className="space-y-6">
                   <div className="space-y-2">
-                    <Label htmlFor="prompt">Prompt Description</Label>
+                    <Label htmlFor="title">Wallpaper Title</Label>
                     <Input 
-                      id="prompt" 
-                      placeholder="e.g. A futuristic Tokyo skyline at midnight with neon rain"
-                      value={prompt}
-                      onChange={(e) => setPrompt(e.target.value)}
+                      id="title" 
+                      placeholder="e.g. Midnight Cyberpunk"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
                       className="bg-background border-border"
-                      disabled={isGenerating}
+                      disabled={isSubmitting}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="description">Aesthetic Description</Label>
+                      <Button 
+                        type="button" 
+                        variant="ghost" 
+                        size="sm" 
+                        className="h-7 text-xs gap-1 text-accent hover:text-accent hover:bg-accent/10"
+                        onClick={handleEnhanceDescription}
+                        disabled={isEnhancing || isSubmitting}
+                      >
+                        {isEnhancing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+                        Refine with AI
+                      </Button>
+                    </div>
+                    <Textarea 
+                      id="description" 
+                      placeholder="Describe the mood, lighting, and textures..."
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      className="bg-background border-border min-h-[100px]"
+                      disabled={isSubmitting}
                     />
                   </div>
 
@@ -103,7 +169,7 @@ export default function StudioPage() {
                       <Select 
                         value={deviceType} 
                         onValueChange={(v) => setDeviceType(v as DeviceType)}
-                        disabled={isGenerating}
+                        disabled={isSubmitting}
                       >
                         <SelectTrigger className="bg-background">
                           <SelectValue />
@@ -112,13 +178,13 @@ export default function StudioPage() {
                           <SelectItem value="mobile">
                             <div className="flex items-center gap-2">
                               <Smartphone className="w-4 h-4" />
-                              Mobile (9:16)
+                              Mobile (Portrait)
                             </div>
                           </SelectItem>
                           <SelectItem value="pc">
                             <div className="flex items-center gap-2">
                               <Monitor className="w-4 h-4" />
-                              PC (16:9)
+                              PC (Desktop)
                             </div>
                           </SelectItem>
                         </SelectContent>
@@ -130,7 +196,7 @@ export default function StudioPage() {
                       <Select 
                         value={format} 
                         onValueChange={(v) => setFormat(v as Format)}
-                        disabled={isGenerating}
+                        disabled={isSubmitting}
                       >
                         <SelectTrigger className="bg-background">
                           <SelectValue />
@@ -143,93 +209,88 @@ export default function StudioPage() {
                     </div>
                   </div>
 
+                  <div className="space-y-2">
+                    <Label>Image Asset</Label>
+                    <div 
+                      onClick={() => fileInputRef.current?.click()}
+                      className={`border-2 border-dashed rounded-lg p-6 flex flex-col items-center justify-center cursor-pointer transition-colors ${fileName ? 'border-accent bg-accent/5' : 'border-border hover:border-primary/50 bg-background/50'}`}
+                    >
+                      <input 
+                        type="file" 
+                        ref={fileInputRef} 
+                        className="hidden" 
+                        accept="image/*" 
+                        onChange={handleFileChange}
+                      />
+                      {fileName ? (
+                        <div className="flex flex-col items-center gap-2">
+                          <CheckCircle2 className="w-8 h-8 text-accent" />
+                          <p className="text-sm font-medium">{fileName}</p>
+                          <p className="text-xs text-muted-foreground">Click to change</p>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center gap-2">
+                          <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                          <p className="text-sm font-medium">Click or drag to upload image</p>
+                          <p className="text-xs text-muted-foreground">JPG, PNG or WEBP up to 10MB</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
                   <div className="flex items-center justify-between p-4 bg-background/50 rounded-lg border border-border">
                     <div className="space-y-0.5">
                       <Label className="text-base">Mark as Featured</Label>
-                      <p className="text-xs text-muted-foreground">Showcase this on the home page top collection.</p>
+                      <p className="text-xs text-muted-foreground">Showcase this in the featured collection.</p>
                     </div>
                     <Switch 
                       checked={isFeatured} 
                       onCheckedChange={setIsFeatured} 
-                      disabled={isGenerating}
+                      disabled={isSubmitting}
                     />
                   </div>
 
                   <Button 
                     type="submit" 
                     className="w-full h-12 text-lg font-headline aura-glow bg-primary hover:bg-primary/90" 
-                    disabled={isGenerating || !prompt}
+                    disabled={isSubmitting || !title || !fileName}
                   >
-                    {isGenerating ? (
+                    {isSubmitting ? (
                       <>
                         <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                        Processing...
+                        Uploading...
                       </>
                     ) : (
                       <>
-                        <ImagePlus className="mr-2 h-5 w-5" />
-                        Generate Request
+                        <Upload className="mr-2 h-5 w-5" />
+                        Publish Wallpaper
                       </>
                     )}
                   </Button>
                 </form>
               </CardContent>
             </Card>
-
-            {(generatedUrl || statusMessage) && (
-              <Card className={`overflow-hidden ${generatedUrl ? 'border-accent/50 bg-accent/5' : 'border-yellow-500/50 bg-yellow-500/5'}`}>
-                <div className="aspect-video relative bg-muted flex flex-col items-center justify-center p-8 text-center">
-                  {generatedUrl ? (
-                    <>
-                      <CheckCircle2 className="w-16 h-16 text-accent mb-4" />
-                      <p className="text-lg font-bold">Successfully Uploaded to Storage</p>
-                    </>
-                  ) : (
-                    <>
-                      <AlertCircle className="w-16 h-16 text-yellow-500 mb-4" />
-                      <p className="text-lg font-bold text-yellow-500">Manual Upload Mode Active</p>
-                      <p className="text-sm text-muted-foreground mt-2 max-w-md">
-                        {statusMessage}
-                      </p>
-                    </>
-                  )}
-                </div>
-                {generatedUrl && (
-                  <CardFooter className="p-4 flex justify-between items-center">
-                    <span className="text-xs text-muted-foreground font-mono truncate max-w-[200px]">
-                      {generatedUrl}
-                    </span>
-                    <Button variant="outline" size="sm" onClick={() => window.open(generatedUrl, '_blank')}>
-                      View Live
-                    </Button>
-                  </CardFooter>
-                )}
-              </Card>
-            )}
           </div>
 
           <div className="space-y-6">
             <Card className="bg-secondary/10 border-border">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm">Storage Statistics</CardTitle>
+                <CardTitle className="text-sm">Content Health</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex justify-between items-end">
-                  <span className="text-xs text-muted-foreground">Wallpapers Total</span>
-                  <span className="text-2xl font-bold font-headline">124</span>
-                </div>
-                <div className="h-1 w-full bg-border rounded-full overflow-hidden">
-                  <div className="h-full bg-primary w-2/3"></div>
-                </div>
-                <div className="flex justify-between items-center text-xs">
-                  <div className="flex items-center gap-1">
-                    <div className="w-2 h-2 rounded-full bg-primary" />
-                    <span>Mobile (72)</span>
+                <div className="space-y-1">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-muted-foreground">Upload Success Rate</span>
+                    <span className="font-bold">98%</span>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <div className="w-2 h-2 rounded-full bg-accent" />
-                    <span>PC (52)</span>
+                  <div className="h-1.5 w-full bg-border rounded-full overflow-hidden">
+                    <div className="h-full bg-accent w-[98%]"></div>
                   </div>
+                </div>
+                <div className="p-3 bg-primary/5 rounded-lg border border-primary/10">
+                  <p className="text-xs leading-relaxed">
+                    <span className="font-bold text-primary">Pro Tip:</span> Use the AI Refinement tool to ensure your descriptions capture the essence of the artwork.
+                  </p>
                 </div>
               </CardContent>
             </Card>
@@ -239,9 +300,9 @@ export default function StudioPage() {
                 <CardTitle className="text-sm">Quick Actions</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-2">
-                <Button variant="ghost" className="justify-start text-xs h-8">Clear Generation Cache</Button>
-                <Button variant="ghost" className="justify-start text-xs h-8">Sync Firestore Database</Button>
-                <Button variant="ghost" className="justify-start text-xs h-8 text-destructive">Flush Failed Uploads</Button>
+                <Button variant="ghost" className="justify-start text-xs h-8">Batch Process Metadata</Button>
+                <Button variant="ghost" className="justify-start text-xs h-8">Update Tag Library</Button>
+                <Button variant="ghost" className="justify-start text-xs h-8 text-destructive">Clean Temp Storage</Button>
               </CardContent>
             </Card>
           </div>
