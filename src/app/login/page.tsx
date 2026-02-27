@@ -22,7 +22,7 @@ export default function LoginPage() {
   const { toast } = useToast();
   
   const [activeTab, setActiveTab] = useState('login');
-  // Pre-fill with requested admin credentials for convenience
+  // Default to admin for easier initial testing
   const [email, setEmail] = useState('admin@gmail.com');
   const [password, setPassword] = useState('123456');
   const [displayName, setDisplayName] = useState('');
@@ -158,9 +158,12 @@ export default function LoginPage() {
                       {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <LogIn className="w-5 h-5" />}
                       Log In
                     </Button>
-                    <p className="text-[10px] text-center text-muted-foreground mt-2">
-                      Prototype Note: Use admin@gmail.com / 123456 for Admin access.
-                    </p>
+                    <div className="mt-4 p-3 rounded-lg bg-background/50 border border-border text-center">
+                      <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mb-1">Prototype Credentials</p>
+                      <p className="text-[11px] text-accent">Admin: admin@gmail.com</p>
+                      <p className="text-[11px] text-primary-foreground/70">User: user@gmail.com</p>
+                      <p className="text-[10px] text-muted-foreground mt-1">Password: 123456</p>
+                    </div>
                   </div>
                 </TabsContent>
 
@@ -213,9 +216,6 @@ export default function LoginPage() {
                       {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5 animate-pulse" />}
                       Create Account
                     </Button>
-                    <p className="text-[10px] text-center text-muted-foreground mt-4">
-                      By signing up, you agree to our Terms of Service and Privacy Policy.
-                    </p>
                   </div>
                 </TabsContent>
               </form>

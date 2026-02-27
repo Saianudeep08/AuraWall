@@ -2,24 +2,28 @@
 
 Elevate your digital canvas with AuraWall's high-quality AI generated wallpapers.
 
-## Admin Setup Instructions
+## Prototype Accounts
 
-To access the **Aura Studio** (the manual upload and AI refinement suite), you can use the default prototype admin account:
+For testing the different role-based views, you can use the following credentials:
 
-1. **Default Admin Account**:
-   - **Email**: `admin@gmail.com`
-   - **Password**: `123456`
+### 1. Admin Account (Access to Aura Studio)
+- **Email**: `admin@gmail.com`
+- **Password**: `123456`
+
+### 2. Standard User Account (Gallery Access Only)
+- **Email**: `user@gmail.com`
+- **Password**: `123456`
+
+## Setup & Role Management
+
+1. **Automatic Roles**:
+   - Sign up with `admin@gmail.com` to automatically receive the **admin** role.
+   - Any other email (including `user@gmail.com`) will default to the **user** role.
    
-2. **Setup**:
-   - Go to the **Login** page.
-   - Switch to the **Sign Up** tab.
-   - Enter `admin@gmail.com` and `123456`.
-   - The app is configured to automatically assign the `admin` role to this specific email upon creation.
-
-3. **Manual Promotion (Optional)**:
-   - For other accounts, navigate to your **Firebase Console**.
+2. **Manual Promotion**:
+   - To change roles manually, navigate to your **Firebase Console**.
    - Go to **Firestore Database** -> **users** collection.
-   - Find your user document and change the `role` property to `"admin"`.
+   - Locate the user document and update the `role` field to `"admin"` or `"user"`.
 
 ## Tech Stack
 - **Framework**: Next.js 15 (App Router)
